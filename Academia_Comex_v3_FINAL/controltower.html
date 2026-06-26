@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Chain Control Tower</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <link rel="stylesheet" href="controltower.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!--=====================================
+                    SIDEBAR
+    ======================================-->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                <i class="fa-solid fa-earth-americas"></i>
+            </div>
+
+            <div>
+
+                <h2>COMEX</h2>
+
+                <span>Supply Chain Control Tower</span>
+
+            </div>
+
+        </div>
+
+        <nav>
+
+            <a class="active">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </a>
+
+            <a>
+                <i class="fa-solid fa-route"></i>
+                Operación
+            </a>
+
+            <a>
+                <i class="fa-solid fa-box"></i>
+                Contenedor
+            </a>
+
+            <a>
+                <i class="fa-solid fa-file-lines"></i>
+                Documentos
+            </a>
+
+            <a>
+                <i class="fa-solid fa-truck"></i>
+                Transporte
+            </a>
+
+            <a>
+                <i class="fa-solid fa-shield"></i>
+                Riesgos
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!--=====================================
+                    CONTENIDO
+    ======================================-->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Supply Chain Control Tower</h1>
+
+                <p>Operación SH-CN-2026-001</p>
+
+            </div>
+
+            <div class="status">
+
+                <div class="status-card">
+
+                    <span>Estado</span>
+
+                    <strong class="ok">
+
+                        <i class="fa-solid fa-circle"></i>
+
+                        En tránsito
+
+                    </strong>
+
+                </div>
+
+                <div class="status-card">
+
+                    <span>Última actualización</span>
+
+                    <strong>
+
+                        26-Jun-2026
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- KPI -->
+
+        <section class="kpis">
+
+            <div class="kpi">
+
+                <span>ETA</span>
+
+                <h3>15 Jun</h3>
+
+                <small>Arribo</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>ETD</span>
+
+                <h3>20 May</h3>
+
+                <small>Salida</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Lead Time</span>
+
+                <h3>26 días</h3>
+
+                <small>Total</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Incoterm</span>
+
+                <h3>FOB</h3>
+
+                <small>2020</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Naviera</span>
+
+                <h3>MSC</h3>
+
+                <small>Carrier</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Contenedor</span>
+
+                <h3>40 HC</h3>
+
+                <small>FCL</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Riesgo</span>
+
+                <h3 class="green">Bajo</h3>
+
+                <small>Operación</small>
+
+            </div>
+
+            <div class="kpi">
+
+                <span>Modo</span>
+
+                <h3>Marítimo</h3>
+
+                <small>Ocean</small>
+
+            </div>
+
+        </section>
+
+        <!-- GRID -->
+
+        <section class="grid-dashboard">
+
+            <!-- MAPA -->
+
+            <section class="panel mapa">
+
+                <div class="panel-title">
+
+                    <i class="fa-solid fa-map-location-dot"></i>
+
+                    Ruta Internacional
+
+                </div>
+
+                <div class="map-area">
+                                        <div class="country left">
+
+                        <div class="country-title">
+                            🇨🇳 CHINA
+                        </div>
+
+                        <div class="location-card active" data-step="proveedor">
+
+                            <div class="icon">
+                                <i class="fa-solid fa-industry"></i>
+                            </div>
+
+                            <div>
+
+                                <h4>Ningbo Tools Co.</h4>
+
+                                <span>Proveedor</span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="location-card active" data-step="puertoOrigen">
+
+                            <div class="icon">
+                                <i class="fa-solid fa-anchor"></i>
+                            </div>
+
+                            <div>
+
+                                <h4>Puerto Shanghai</h4>
+
+                                <span>Origen</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ocean">
+
+                        <div class="ship-route">
+
+                            <div class="route-line"></div>
+
+                            <div class="ship">
+
+                                <i class="fa-solid fa-ship"></i>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ocean-name">
+
+                            Océano Pacífico
+
+                        </div>
+
+                    </div>
+
+                    <div class="country right">
+
+                        <div class="country-title">
+
+                            🇨🇴 COLOMBIA
+
+                        </div>
+
+                        <div class="location-card current" data-step="buenaventura">
+
+                            <div class="icon">
+
+                                <i class="fa-solid fa-water"></i>
+
+                            </div>
+
+                            <div>
+
+                                <h4>Buenaventura</h4>
+
+                                <span>Puerto Destino</span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="vertical-flow">
+
+                            <div class="flow-item">
+
+                                <i class="fa-solid fa-warehouse"></i>
+
+                                <span>Depósito Aduanero</span>
+
+                            </div>
+
+                            <div class="flow-arrow">
+
+                                <i class="fa-solid fa-angle-down"></i>
+
+                            </div>
+
+                            <div class="flow-item">
+
+                                <i class="fa-solid fa-truck"></i>
+
+                                <span>ITR</span>
+
+                            </div>
+
+                            <div class="flow-arrow">
+
+                                <i class="fa-solid fa-angle-down"></i>
+
+                            </div>
+
+                            <div class="flow-item">
+
+                                <i class="fa-solid fa-building"></i>
+
+                                <span>CD Homecenter</span>
+
+                            </div>
+
+                            <div class="flow-arrow">
+
+                                <i class="fa-solid fa-angle-down"></i>
+
+                            </div>
+
+                            <div class="flow-item">
+
+                                <i class="fa-solid fa-store"></i>
+
+                                <span>Tienda</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PANEL DERECHO -->
+
+            <aside class="panel operation">
+
+                <div class="panel-title">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    Información Operación
+
+                </div>
+
+                <div class="operation-content">
+
+                    <div class="info-row">
+
+                        <label>Proveedor</label>
+
+                        <strong>Ningbo Tools Co.</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Origen</label>
+
+                        <strong>Shanghai - China</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Destino</label>
+
+                        <strong>Buenaventura</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Centro Distribución</label>
+
+                        <strong>Homecenter Funza</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Incoterm</label>
+
+                        <strong>FOB</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Naviera</label>
+
+                        <strong>MSC</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Contenedor</label>
+
+                        <strong>MSCU4589214</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Tipo Carga</label>
+
+                        <strong>FCL 40 HC</strong>
+
+                    </div>
+
+                    <div class="info-row">
+
+                        <label>Estado</label>
+
+                        <strong class="green">
+
+                            En tránsito
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </section>
+                <!-- BLOQUE INFERIOR -->
+
+        <section class="bottom-grid">
+
+            <!-- TIMELINE -->
+
+            <section class="panel">
+
+                <div class="panel-title">
+
+                    <i class="fa-solid fa-timeline"></i>
+
+                    Timeline de la Operación
+
+                </div>
+
+                <div class="timeline">
+
+                    <div class="timeline-step done">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+
+                        <span>Proveedor</span>
+
+                    </div>
+
+                    <div class="timeline-line done"></div>
+
+                    <div class="timeline-step done">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+
+                        <span>Puerto Shanghai</span>
+
+                    </div>
+
+                    <div class="timeline-line done"></div>
+
+                    <div class="timeline-step active">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-ship"></i>
+                        </div>
+
+                        <span>En Tránsito</span>
+
+                    </div>
+
+                    <div class="timeline-line"></div>
+
+                    <div class="timeline-step">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-water"></i>
+                        </div>
+
+                        <span>Buenaventura</span>
+
+                    </div>
+
+                    <div class="timeline-line"></div>
+
+                    <div class="timeline-step">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-truck"></i>
+                        </div>
+
+                        <span>ITR</span>
+
+                    </div>
+
+                    <div class="timeline-line"></div>
+
+                    <div class="timeline-step">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                        <span>CD</span>
+
+                    </div>
+
+                    <div class="timeline-line"></div>
+
+                    <div class="timeline-step">
+
+                        <div class="circle">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+
+                        <span>Tienda</span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- DOCUMENTOS -->
+
+            <section class="panel">
+
+                <div class="panel-title">
+
+                    <i class="fa-solid fa-file-lines"></i>
+
+                    Documentos de Comercio Internacional
+
+                </div>
+
+                <div class="documents">
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-file-invoice"></i>
+
+                        <h4>Commercial Invoice</h4>
+
+                        <small>Valor comercial de la mercancía.</small>
+
+                    </div>
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-box-open"></i>
+
+                        <h4>Packing List</h4>
+
+                        <small>Detalle físico de la carga.</small>
+
+                    </div>
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-file-contract"></i>
+
+                        <h4>Bill of Lading</h4>
+
+                        <small>Documento emitido por la naviera.</small>
+
+                    </div>
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-certificate"></i>
+
+                        <h4>Certificado de Origen</h4>
+
+                        <small>Determina el origen de la mercancía.</small>
+
+                    </div>
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-scale-balanced"></i>
+
+                        <h4>Declaración de Importación</h4>
+
+                        <small>Proceso ante la DIAN.</small>
+
+                    </div>
+
+                    <div class="doc-card">
+
+                        <i class="fa-solid fa-shield"></i>
+
+                        <h4>Certificación OEA</h4>
+
+                        <small>Operador Económico Autorizado.</small>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ALERTAS -->
+
+        <section class="panel alerts-panel">
+
+            <div class="panel-title">
+
+                <i class="fa-solid fa-bell"></i>
+
+                Alertas Operacionales
+
+            </div>
+
+            <div class="alerts">
+
+                <div class="alert success">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    ETA confirmado para el 15 de junio.
+
+                </div>
+
+                <div class="alert warning">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    Validar documentación antes del arribo.
+
+                </div>
+
+                <div class="alert info">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    Contenedor MSCU4589214 en tránsito marítimo.
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="controltower.js"></script>
+
+</body>
+</html>

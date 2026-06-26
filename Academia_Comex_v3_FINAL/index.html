@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia COMEX + Control Tower — Homecenter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* ===== VARIABLES ===== */
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2436;
+  --border: rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.12);
+  --cyan: #00b4d8;
+  --cyan2: #48cae4;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --card: #1a2035;
+  --card2: #202840;
+  --radius: 10px;
+  --radius2: 14px;
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --glow: 0 0 20px rgba(0,180,216,.25);
+  --topbar: 56px;
+  --navbar: 48px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:14px;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:3px;}
+
+/* ===== TOP BAR ===== */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--topbar);
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;
+  backdrop-filter:blur(12px);
+}
+.tb-left{display:flex;align-items:center;gap:14px;}
+.tb-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:16px;font-weight:700;letter-spacing:.5px;
+}
+.tb-logo-badge{
+  background:linear-gradient(135deg,#e53e3e,#c53030);
+  color:white;padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;
+  letter-spacing:1px;
+}
+.tb-divider{width:1px;height:28px;background:var(--border2);}
+.tb-title{font-size:14px;font-weight:600;color:var(--text);}
+.tb-subtitle{font-size:11px;color:var(--text2);}
+.tb-right{display:flex;align-items:center;gap:16px;}
+.tb-status{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--green);font-weight:600;
+}
+.tb-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse-dot 2s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:.4;}}
+.tb-icon{
+  width:32px;height:32px;border-radius:8px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--text2);transition:.2s;position:relative;
+}
+.tb-icon:hover{background:var(--border2);color:var(--text);}
+.tb-badge{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--red);color:white;
+  font-size:9px;font-weight:700;
+  width:14px;height:14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.tb-user{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  padding:4px 10px;border-radius:8px;transition:.2s;
+}
+.tb-user:hover{background:var(--bg3);}
+.tb-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+}
+.tb-progress-wrap{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text2);}
+.tb-progress-bar{
+  width:120px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;
+}
+.tb-progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:.5s;}
+
+/* ===== NAVBAR (steps) ===== */
+#navbar{
+  position:fixed;top:var(--topbar);left:0;right:0;z-index:190;
+  height:var(--navbar);
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 16px;gap:0;
+  overflow-x:auto;
+}
+#navbar::-webkit-scrollbar{display:none;}
+.nav-step{
+  display:flex;align-items:center;gap:8px;
+  padding:0 14px;height:100%;
+  font-size:12px;font-weight:500;color:var(--text3);
+  cursor:pointer;transition:.2s;white-space:nowrap;
+  border-bottom:2px solid transparent;
+}
+.nav-step:hover{color:var(--text2);}
+.nav-step.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.nav-step .step-num{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;
+  transition:.2s;
+}
+.nav-step.active .step-num{background:var(--cyan);color:var(--bg);}
+.nav-step.done .step-num{background:var(--green);color:white;}
+.nav-sep{color:var(--text3);font-size:10px;padding:0 2px;}
+
+/* ===== MAIN LAYOUT ===== */
+#app{
+  margin-top:calc(var(--topbar) + var(--navbar));
+  min-height:calc(100vh - var(--topbar) - var(--navbar));
+}
+
+/* ===== MODULES ===== */
+.module{display:none;padding:20px;}
+.module.active{display:block;}
+.module.active.fullscreen{padding:0;}
+
+/* ===== KPI STRIP ===== */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  gap:10px;margin-bottom:16px;
+}
+.kpi-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 14px;
+  display:flex;flex-direction:column;gap:4px;
+  transition:.2s;
+  cursor:default;
+}
+.kpi-card:hover{border-color:var(--border2);background:var(--card2);}
+.kpi-label{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.8px;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.kpi-label i{font-size:11px;}
+.kpi-value{font-size:18px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;line-height:1;}
+.kpi-sub{font-size:10px;color:var(--text3);}
+.kpi-card.cyan .kpi-value{color:var(--cyan);}
+.kpi-card.green .kpi-value{color:var(--green);}
+.kpi-card.yellow .kpi-value{color:var(--yellow);}
+.kpi-card.blue .kpi-value{color:var(--blue);}
+.kpi-card.purple .kpi-value{color:var(--purple);}
+.status-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;border-radius:50px;font-size:10px;font-weight:700;
+}
+.status-pill.transit{background:rgba(59,130,246,.15);color:var(--blue);}
+.status-pill.done{background:rgba(16,185,129,.15);color:var(--green);}
+.status-pill.warning{background:rgba(245,158,11,.15);color:var(--yellow);}
+
+/* ===== CONTROL TOWER LAYOUT ===== */
+.ct-grid{
+  display:grid;
+  grid-template-columns:1fr 340px;
+  gap:14px;
+}
+.ct-left{display:flex;flex-direction:column;gap:14px;}
+.ct-right{display:flex;flex-direction:column;gap:12px;}
+
+/* ===== MAP PANEL ===== */
+.map-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);overflow:hidden;position:relative;
+}
+.map-header{
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.map-header h3{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;}
+.map-actions{display:flex;gap:8px;}
+.map-btn{
+  padding:5px 12px;border:1px solid var(--border2);border-radius:6px;
+  background:var(--bg3);color:var(--text2);font-size:11px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:5px;
+}
+.map-btn:hover{background:var(--border2);color:var(--text);}
+.map-btn.active{border-color:var(--cyan);color:var(--cyan);}
+#map{height:380px;}
+
+/* ===== TIMELINE ===== */
+.timeline-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:16px 20px;
+}
+.timeline-panel h3{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:16px;}
+.tl-track{
+  display:flex;align-items:flex-start;gap:0;
+  position:relative;padding-bottom:4px;
+}
+.tl-track::before{
+  content:'';position:absolute;
+  top:20px;left:20px;right:20px;height:2px;
+  background:var(--bg3);
+}
+.tl-item{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;}
+.tl-icon-wrap{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;margin-bottom:8px;
+  border:2px solid var(--bg3);background:var(--bg3);
+  transition:.3s;
+}
+.tl-item.done .tl-icon-wrap{border-color:var(--green);background:rgba(16,185,129,.15);}
+.tl-item.active .tl-icon-wrap{border-color:var(--cyan);background:rgba(0,180,216,.15);box-shadow:0 0 16px rgba(0,180,216,.3);}
+.tl-item.pending .tl-icon-wrap{border-color:var(--bg3);background:var(--bg);}
+.tl-track::after{
+  content:'';position:absolute;
+  top:20px;left:20px;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--cyan));
+  width:30%;
+  transition:1s;
+}
+.tl-name{font-size:11px;font-weight:600;color:var(--text2);text-align:center;}
+.tl-status{font-size:10px;color:var(--text3);text-align:center;margin-top:2px;}
+.tl-item.done .tl-name{color:var(--green);}
+.tl-item.active .tl-name{color:var(--cyan);}
+
+/* ===== RIGHT PANEL ===== */
+.info-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);
+}
+.info-panel-header{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.info-panel-header h3{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;}
+.info-tag{
+  padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;
+  background:rgba(0,180,216,.15);color:var(--cyan);
+}
+.info-panel-body{padding:16px;}
+.point-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.point-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:rgba(0,180,216,.1);border:1px solid rgba(0,180,216,.2);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.point-name{font-size:15px;font-weight:700;}
+.point-sub{font-size:11px;color:var(--cyan);margin-top:2px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.info-row{display:flex;flex-direction:column;gap:2px;}
+.info-row label{font-size:9px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+.info-row span{font-size:12px;font-weight:600;color:var(--text);}
+.info-row span.highlight{color:var(--cyan);}
+.prog-wrap{margin-bottom:14px;}
+.prog-label{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:5px;}
+.prog-bar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:1s;}
+.section-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+.doc-list{display:flex;flex-direction:column;gap:6px;}
+.doc-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg3);border-radius:7px;}
+.doc-item-left{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:500;}
+.doc-check{
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:9px;
+}
+.doc-check.done{background:var(--green);color:white;}
+.doc-check.warn{background:var(--yellow);color:white;}
+.doc-status{font-size:10px;font-weight:600;}
+.doc-status.done{color:var(--green);}
+.doc-status.warn{color:var(--yellow);}
+
+/* ===== EVENTS PANEL ===== */
+.events-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);
+}
+.events-header{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.events-header h3{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;}
+.events-see-all{font-size:10px;color:var(--cyan);cursor:pointer;}
+.events-list{padding:10px 16px;display:flex;flex-direction:column;gap:6px;}
+.event-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);}
+.event-item:last-child{border-bottom:none;}
+.event-dot{
+  width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0;
+}
+.event-dot.done{background:var(--green);}
+.event-dot.active{background:var(--cyan);}
+.event-dot.pending{background:var(--text3);}
+.event-content{flex:1;}
+.event-time{font-size:10px;color:var(--text3);}
+.event-text{font-size:11px;font-weight:500;margin-bottom:1px;}
+.event-sub{font-size:10px;color:var(--text3);}
+.event-badge{
+  font-size:9px;padding:2px 6px;border-radius:4px;font-weight:600;flex-shrink:0;margin-top:2px;
+}
+.event-badge.done{background:rgba(16,185,129,.15);color:var(--green);}
+.event-badge.progress{background:rgba(0,180,216,.15);color:var(--cyan);}
+.event-badge.pending{background:rgba(100,116,139,.15);color:var(--text3);}
+
+/* ===== ALERTS PANEL ===== */
+.alerts-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);
+}
+.alerts-header{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.alerts-header h3{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;}
+.alerts-list{padding:10px 14px;display:flex;flex-direction:column;gap:8px;}
+.alert-item{
+  display:grid;grid-template-columns:28px 1fr auto;
+  gap:8px;align-items:start;padding:8px 10px;
+  border-radius:8px;background:var(--bg3);
+}
+.alert-icon{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+}
+.alert-icon.green{background:rgba(16,185,129,.15);color:var(--green);}
+.alert-icon.yellow{background:rgba(245,158,11,.15);color:var(--yellow);}
+.alert-icon.blue{background:rgba(59,130,246,.15);color:var(--blue);}
+.alert-icon.red{background:rgba(239,68,68,.15);color:var(--red);}
+.alert-text{font-size:11px;font-weight:600;margin-bottom:2px;}
+.alert-sub{font-size:10px;color:var(--text3);}
+.alert-time{font-size:9px;color:var(--text3);white-space:nowrap;}
+
+/* ===== LEARNING MODULES ===== */
+.learn-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;min-height:600px;}
+.learn-nav{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:12px;display:flex;flex-direction:column;gap:4px;
+}
+.learn-nav-item{
+  padding:10px 12px;border-radius:8px;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;
+  color:var(--text2);
+}
+.learn-nav-item:hover{background:var(--bg3);color:var(--text);}
+.learn-nav-item.active{background:rgba(0,180,216,.1);color:var(--cyan);border:1px solid rgba(0,180,216,.2);}
+.learn-nav-item .lni-icon{font-size:16px;width:20px;text-align:center;}
+.learn-nav-item .lni-badge{
+  margin-left:auto;font-size:9px;padding:2px 6px;border-radius:4px;
+  background:var(--bg3);color:var(--text3);font-weight:600;
+}
+.learn-content{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius2);padding:24px;
+}
+.learn-content h2{
+  font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;
+  color:var(--text);margin-bottom:6px;
+}
+.learn-eyebrow{font-size:10px;color:var(--cyan);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.learn-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:20px;}
+
+/* INCOTERMS */
+.inco-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
+.inco-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:16px;text-align:center;cursor:pointer;transition:.25s;
+  border-top:3px solid var(--border);
+}
+.inco-card:hover,.inco-card.sel{border-top-color:var(--cyan);background:rgba(0,180,216,.07);}
+.inco-card.sel{border-color:var(--cyan);}
+.inco-abbr{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;color:var(--cyan);}
+.inco-name{font-size:10px;color:var(--text3);margin-top:3px;}
+.inco-detail{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:18px;min-height:100px;transition:.3s;
+}
+.inco-route{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0;}
+.route-pt{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;font-size:11px;font-weight:600;text-align:center;
+  transition:.3s;
+}
+.route-pt.on{background:rgba(0,180,216,.15);border-color:var(--cyan);color:var(--cyan);}
+.route-arrow{color:var(--text3);font-size:12px;}
+.resp-bar{
+  padding:10px 14px;background:rgba(0,180,216,.07);
+  border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  font-size:12px;font-weight:600;color:var(--text);margin-top:10px;
+}
+
+/* CADENA */
+.cadena-flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;}
+.cadena-step{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:14px 18px;text-align:center;cursor:pointer;transition:.25s;
+  font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px;
+}
+.cadena-step:hover{border-color:var(--cyan);background:rgba(0,180,216,.07);transform:translateY(-3px);}
+.cadena-arrow{color:var(--text3);}
+
+/* DOCS */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.doc-big{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:18px;text-align:center;cursor:pointer;transition:.25s;
+}
+.doc-big:hover{border-color:var(--cyan);transform:translateY(-3px);}
+.doc-big .di{font-size:28px;margin-bottom:8px;}
+.doc-big h4{font-size:12px;font-weight:600;color:var(--text);}
+.doc-detail{
+  margin-top:14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:16px;min-height:80px;
+}
+
+/* CONTENEDORES */
+.cont-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.cont-card{
+  background:var(--bg3);border:2px solid var(--border);border-radius:10px;
+  padding:20px;text-align:center;cursor:pointer;transition:.25s;
+}
+.cont-card:hover,.cont-card.sel{border-color:var(--cyan);background:rgba(0,180,216,.07);}
+.cont-icon{font-size:32px;margin-bottom:8px;}
+.cont-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--cyan);}
+.cont-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+
+/* OEA */
+.oea-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start;margin-bottom:16px;}
+.oea-box{background:var(--bg3);border-radius:10px;padding:16px;}
+.oea-box.bad{border-left:3px solid var(--red);}
+.oea-box.good{border-left:3px solid var(--green);}
+.oea-box h4{font-size:13px;font-weight:700;margin-bottom:10px;}
+.oea-box ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.oea-box ul li{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:7px;}
+.oea-box.bad ul li::before{content:'✗';color:var(--red);font-weight:700;}
+.oea-box.good ul li::before{content:'✓';color:var(--green);font-weight:700;}
+.oea-sep{display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:28px;color:var(--text3);font-weight:700;}
+.ben-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ben-card{
+  background:rgba(0,180,216,.07);border:1px solid rgba(0,180,216,.15);
+  border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:.25s;
+}
+.ben-card:hover{background:rgba(0,180,216,.14);transform:translateY(-3px);}
+.ben-card .bi{font-size:22px;margin-bottom:6px;}
+.ben-card h4{font-size:12px;font-weight:600;}
+
+/* ITR */
+.itr-flow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;}
+.itr-step{
+  background:var(--bg3);border:2px solid var(--border);border-radius:10px;
+  padding:14px 16px;text-align:center;cursor:pointer;transition:.25s;min-width:110px;
+}
+.itr-step:hover,.itr-step.sel{border-color:var(--cyan);background:rgba(0,180,216,.08);}
+.itr-step .si{font-size:22px;margin-bottom:5px;}
+.itr-step span{font-size:11px;font-weight:600;display:block;}
+
+/* COSTOS */
+.cost-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.cost-card{
+  background:var(--bg3);border:2px solid var(--border);border-radius:10px;
+  padding:16px;cursor:pointer;transition:.25s;
+}
+.cost-card:hover{border-color:var(--yellow);background:rgba(245,158,11,.07);}
+.cost-card .ci{font-size:24px;margin-bottom:6px;}
+.cost-card h4{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--yellow);}
+.cost-detail{
+  margin-top:12px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:14px;min-height:80px;
+}
+
+/* QUIZ */
+.quiz-wrap{max-width:680px;margin:0 auto;}
+.quiz-q{
+  background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:20px;margin-bottom:12px;
+}
+.quiz-q h3{font-size:14px;font-weight:600;margin-bottom:14px;}
+.quiz-opts{display:flex;flex-direction:column;gap:8px;}
+.quiz-opt{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;font-size:12px;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;gap:10px;
+}
+.quiz-opt:hover{border-color:var(--cyan);background:rgba(0,180,216,.07);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.1);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:var(--red);}
+.quiz-opt .qo-icon{width:20px;height:20px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:10px;}
+.quiz-score{text-align:center;padding:20px;background:var(--bg3);border-radius:12px;display:none;}
+.quiz-score h2{font-family:'Barlow Condensed',sans-serif;font-size:40px;color:var(--cyan);}
+
+/* Detail box */
+.detail-box{
+  background:linear-gradient(135deg,rgba(0,180,216,.06),rgba(59,130,246,.04));
+  border:1px solid rgba(0,180,216,.15);border-radius:10px;
+  padding:14px 18px;margin-top:10px;min-height:70px;font-size:12px;line-height:1.6;
+}
+.detail-box h3{font-size:14px;font-weight:700;color:var(--cyan);margin-bottom:6px;}
+
+/* INICIO */
+.inicio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px;}
+.inicio-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);
+  padding:20px;cursor:pointer;transition:.25s;
+  display:flex;flex-direction:column;gap:8px;
+}
+.inicio-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:var(--glow);}
+.inicio-card .ic-icon{font-size:28px;}
+.inicio-card h3{font-size:14px;font-weight:700;}
+.inicio-card p{font-size:11px;color:var(--text2);line-height:1.5;}
+.inicio-card .ic-meta{font-size:10px;color:var(--cyan);}
+.welcome-banner{
+  background:linear-gradient(135deg,rgba(0,180,216,.1),rgba(59,130,246,.05));
+  border:1px solid rgba(0,180,216,.2);border-radius:var(--radius2);
+  padding:24px 28px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.wb-text h2{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;}
+.wb-text p{font-size:12px;color:var(--text2);margin-top:4px;max-width:460px;line-height:1.5;}
+.wb-btn{
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+  color:white;border:none;padding:10px 24px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+
+/* Utilities */
+.flex{display:flex;}.aic{align-items:center;}.gap8{gap:8px;}.gap12{gap:12px;}
+.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb16{margin-bottom:16px;}
+.text2{color:var(--text2);}.text3{color:var(--text3);}
+.bold{font-weight:700;}.f11{font-size:11px;}.f12{font-size:12px;}
+.cyan{color:var(--cyan);}.green{color:var(--green);}.yellow{color:var(--yellow);}
+.see-all{font-size:10px;color:var(--cyan);cursor:pointer;background:none;border:none;}
+
+/* Responsive */
+@media(max-width:1200px){.kpi-strip{grid-template-columns:repeat(4,1fr);}.ct-grid{grid-template-columns:1fr;}.ct-right{display:grid;grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.kpi-strip{grid-template-columns:repeat(2,1fr);}.learn-layout{grid-template-columns:1fr;}.inicio-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header id="topbar">
+  <div class="tb-left">
+    <div class="tb-logo">
+      <span class="tb-logo-badge">HOMECENTER</span>
+      <div>
+        <div style="font-size:14px;">Academia COMEX + Control Tower</div>
+        <div style="font-size:10px;color:var(--text3);font-weight:400;">Capacitación en Comercio Internacional</div>
+      </div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-progress-wrap">
+      <span>Progreso del curso</span>
+      <div class="tb-progress-bar"><div class="tb-progress-fill" id="progressFill" style="width:88%;"></div></div>
+      <span id="progressText" style="color:var(--cyan);font-weight:700;">8 de 9</span>
+    </div>
+    <div class="tb-status"><div class="tb-dot"></div> Operación en tiempo real</div>
+    <div class="tb-icon" title="Notificaciones">
+      <i class="fa-regular fa-bell"></i>
+      <div class="tb-badge">3</div>
+    </div>
+    <div class="tb-user">
+      <div class="tb-avatar">JG</div>
+      <span style="font-size:12px;font-weight:600;">Usuario</span>
+      <i class="fa-solid fa-chevron-down" style="font-size:9px;color:var(--text3);"></i>
+    </div>
+  </div>
+</header>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <div class="nav-step done" onclick="showModule('inicio')">
+    <div class="step-num">1</div> Inicio
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('cadena')">
+    <div class="step-num">2</div> Cadena Logística
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('incoterms')">
+    <div class="step-num">3</div> Incoterms
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('transporte')">
+    <div class="step-num">4</div> Transporte Int.
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('itr')">
+    <div class="step-num">5</div> ITR
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('documentos')">
+    <div class="step-num">6</div> Documentación
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step done" onclick="showModule('oea')">
+    <div class="step-num">7</div> OEA
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step active" onclick="showModule('controltower')">
+    <div class="step-num">8</div> Control Tower
+  </div>
+  <span class="nav-sep">›</span>
+  <div class="nav-step" onclick="showModule('quiz')">
+    <div class="step-num">9</div> Quiz Final
+  </div>
+</nav>
+
+<!-- ===== APP ===== -->
+<main id="app">
+
+<!-- ========== MÓDULO: INICIO ========== -->
+<div class="module" id="mod-inicio">
+  <div class="welcome-banner">
+    <div class="wb-text">
+      <div style="font-size:10px;color:var(--cyan);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">Bienvenido al curso</div>
+      <h2>Academia COMEX + Control Tower</h2>
+      <p>Domina el comercio internacional, la cadena logística y las operaciones de importación mediante simulaciones con casos reales de Homecenter.</p>
+    </div>
+    <button class="wb-btn" onclick="showModule('controltower')">🚀 Ir al Control Tower</button>
+  </div>
+  <div class="inicio-grid">
+    <div class="inicio-card" onclick="showModule('cadena')"><div class="ic-icon">🌎</div><h3>Cadena Logística</h3><p>Flujo completo desde el proveedor hasta la tienda. Entiende cada actor del proceso.</p><div class="ic-meta">✓ Completado · 8 actores</div></div>
+    <div class="inicio-card" onclick="showModule('incoterms')"><div class="ic-icon">📜</div><h3>Incoterms 2020</h3><p>EXW, FOB, CIF, DDP y más. Aprende quién asume riesgos y costos en cada punto.</p><div class="ic-meta">✓ Completado · 11 incoterms</div></div>
+    <div class="inicio-card" onclick="showModule('transporte')"><div class="ic-icon">🚢</div><h3>Transporte Internacional</h3><p>Modos de transporte, navieras, contenedores y documentación esencial.</p><div class="ic-meta">✓ Completado · 4 modos</div></div>
+    <div class="inicio-card" onclick="showModule('itr')"><div class="ic-icon">🚚</div><h3>ITR — Transporte Interior</h3><p>Proceso desde el puerto hasta el Centro de Distribución. Cómo evitar moras.</p><div class="ic-meta">✓ Completado · 6 etapas</div></div>
+    <div class="inicio-card" onclick="showModule('documentos')"><div class="ic-icon">📄</div><h3>Documentación</h3><p>Facturas, BL, AWB, Packing List, Certificados. Todo lo que necesitas conocer.</p><div class="ic-meta">✓ Completado · 5 documentos</div></div>
+    <div class="inicio-card" onclick="showModule('oea')"><div class="ic-icon">🛡</div><h3>OEA</h3><p>Operador Económico Autorizado. Ventajas, requisitos y beneficios aduaneros.</p><div class="ic-meta">✓ Completado · Certificación</div></div>
+    <div class="inicio-card" onclick="showModule('controltower')" style="border-color:rgba(0,180,216,.3);background:rgba(0,180,216,.05);"><div class="ic-icon">🗼</div><h3>Control Tower</h3><p>Mapa interactivo, dashboard en tiempo real y seguimiento de contenedores activos.</p><div class="ic-meta" style="color:var(--cyan);">▶ En curso · Módulo estrella</div></div>
+    <div class="inicio-card" onclick="showModule('quiz')"><div class="ic-icon">🎯</div><h3>Quiz Final</h3><p>Evalúa tu conocimiento con preguntas prácticas y casos reales del sector.</p><div class="ic-meta" style="color:var(--yellow);">⏳ Pendiente</div></div>
+    <div class="inicio-card" style="background:linear-gradient(135deg,rgba(139,92,246,.08),rgba(59,130,246,.04));border-color:rgba(139,92,246,.2);"><div class="ic-icon">📊</div><h3>Estadísticas del Curso</h3><p>8 de 9 módulos completados. ¡Estás a un paso de terminar!</p><div class="ic-meta" style="color:var(--purple);">88% completado</div></div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: CADENA ========== -->
+<div class="module" id="mod-cadena">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 2</div>
+      <div class="learn-nav-item active"><span class="lni-icon">🌎</span> Cadena Logística<span class="lni-badge">Activo</span></div>
+      <div class="learn-nav-item" onclick="showModule('incoterms')"><span class="lni-icon">📜</span> Incoterms</div>
+      <div class="learn-nav-item" onclick="showModule('transporte')"><span class="lni-icon">🚢</span> Transporte Int.</div>
+      <div class="learn-nav-item" onclick="showModule('itr')"><span class="lni-icon">🚚</span> ITR</div>
+      <div class="learn-nav-item" onclick="showModule('documentos')"><span class="lni-icon">📄</span> Documentación</div>
+      <div class="learn-nav-item" onclick="showModule('oea')"><span class="lni-icon">🛡</span> OEA</div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 02 · Cadena Logística Internacional</div>
+      <h2>La Cadena Logística</h2>
+      <p class="learn-desc">Entiende el flujo completo desde el proveedor hasta el punto de venta. Cada actor tiene un rol específico y crítico en la operación.</p>
+      <div class="cadena-flow">
+        <div class="cadena-step" onclick="showCadenaDetail('proveedor')">🏭<span>Proveedor</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('forwarder')">📦<span>Forwarder</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('naviera')">🚢<span>Naviera</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('puerto')">⚓<span>Puerto</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('aduana')">🛃<span>Aduana</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('itr')">🚚<span>ITR</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('cd')">🏢<span>CD</span></div>
+        <span class="cadena-arrow">→</span>
+        <div class="cadena-step" onclick="showCadenaDetail('tienda')">🏪<span>Tienda</span></div>
+      </div>
+      <div class="detail-box" id="cadena-detail">👆 Haz clic en cualquier actor para ver su rol en la cadena</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: INCOTERMS ========== -->
+<div class="module" id="mod-incoterms">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 3</div>
+      <div class="learn-nav-item" onclick="showModule('cadena')"><span class="lni-icon">🌎</span> Cadena Logística</div>
+      <div class="learn-nav-item active"><span class="lni-icon">📜</span> Incoterms<span class="lni-badge">Activo</span></div>
+      <div class="learn-nav-item" onclick="showModule('transporte')"><span class="lni-icon">🚢</span> Transporte Int.</div>
+      <div class="learn-nav-item" onclick="showModule('itr')"><span class="lni-icon">🚚</span> ITR</div>
+      <div class="learn-nav-item" onclick="showModule('documentos')"><span class="lni-icon">📄</span> Documentación</div>
+      <div class="learn-nav-item" onclick="showModule('oea')"><span class="lni-icon">🛡</span> OEA</div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 03 · Incoterms 2020</div>
+      <h2>Incoterms 2020</h2>
+      <p class="learn-desc">Define quién paga el transporte, el seguro y quién asume el riesgo en cada punto de la cadena. Fundamental en toda negociación internacional.</p>
+      <div class="inco-grid" id="inco-grid"></div>
+      <div class="inco-detail" id="inco-detail">👆 Selecciona un Incoterm para ver los detalles</div>
+      <div class="inco-route" id="inco-route">
+        <div class="route-pt" id="rp1">🏭 Fábrica</div><span class="route-arrow">→</span>
+        <div class="route-pt" id="rp2">⚓ P. Origen</div><span class="route-arrow">→</span>
+        <div class="route-pt" id="rp3">🚢 Buque</div><span class="route-arrow">→</span>
+        <div class="route-pt" id="rp4">⚓ P. Destino</div><span class="route-arrow">→</span>
+        <div class="route-pt" id="rp5">🚚 ITR</div><span class="route-arrow">→</span>
+        <div class="route-pt" id="rp6">🏪 Tienda</div>
+      </div>
+      <div class="resp-bar" id="inco-resp">Selecciona un Incoterm para visualizar la responsabilidad del vendedor</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: TRANSPORTE ========== -->
+<div class="module" id="mod-transporte">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 4</div>
+      <div class="learn-nav-item" onclick="showModule('cadena')"><span class="lni-icon">🌎</span> Cadena Logística</div>
+      <div class="learn-nav-item" onclick="showModule('incoterms')"><span class="lni-icon">📜</span> Incoterms</div>
+      <div class="learn-nav-item active"><span class="lni-icon">🚢</span> Transporte Int.<span class="lni-badge">Activo</span></div>
+      <div class="learn-nav-item" onclick="showModule('itr')"><span class="lni-icon">🚚</span> ITR</div>
+      <div class="learn-nav-item" onclick="showModule('documentos')"><span class="lni-icon">📄</span> Documentación</div>
+      <div class="learn-nav-item" onclick="showModule('oea')"><span class="lni-icon">🛡</span> OEA</div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 04 · Transporte Internacional</div>
+      <h2>Transporte Internacional</h2>
+      <p class="learn-desc">Modos de transporte, tipos de contenedores, navieras y los actores clave de la operación internacional de Homecenter.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div>
+          <div class="section-label mb8">Tipos de Contenedores</div>
+          <div class="cont-grid" style="grid-template-columns:1fr 1fr;" id="cont-grid"></div>
+          <div class="detail-box" id="cont-detail" style="margin-top:10px;">👆 Selecciona un contenedor</div>
+        </div>
+        <div>
+          <div class="section-label mb8">Transferencia Internacional — Caso Real</div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;">
+            <div style="font-size:12px;margin-bottom:8px;"><span style="color:var(--cyan);font-weight:700;">Repositorio</span> (Multifabrica)</div>
+            <div class="flex aic gap8 mb8"><span style="font-size:18px;">🇨🇳</span><div><div style="font-size:12px;font-weight:600;">Shanghai, China</div><div class="f11 text3">Puerto de origen</div></div></div>
+            <div style="font-size:11px;color:var(--text3);margin:4px 0;">↓ ~26 días de tránsito marítimo</div>
+            <div class="flex aic gap8 mb8"><span style="font-size:18px;">🇨🇴</span><div><div style="font-size:12px;font-weight:600;">Buenaventura, Colombia</div><div class="f11 text3">Puerto de destino</div></div></div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+                <div><span class="text3">Naviera:</span> <strong>MSC</strong></div>
+                <div><span class="text3">Incoterm:</span> <strong class="cyan">FOB Shanghai</strong></div>
+                <div><span class="text3">Contenedor:</span> <strong>MSCU4589214</strong></div>
+                <div><span class="text3">OEA:</span> <strong class="green">Certificado</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: ITR ========== -->
+<div class="module" id="mod-itr">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 5</div>
+      <div class="learn-nav-item" onclick="showModule('cadena')"><span class="lni-icon">🌎</span> Cadena Logística</div>
+      <div class="learn-nav-item" onclick="showModule('incoterms')"><span class="lni-icon">📜</span> Incoterms</div>
+      <div class="learn-nav-item" onclick="showModule('transporte')"><span class="lni-icon">🚢</span> Transporte Int.</div>
+      <div class="learn-nav-item active"><span class="lni-icon">🚚</span> ITR<span class="lni-badge">Activo</span></div>
+      <div class="learn-nav-item" onclick="showModule('documentos')"><span class="lni-icon">📄</span> Documentación</div>
+      <div class="learn-nav-item" onclick="showModule('oea')"><span class="lni-icon">🛡</span> OEA</div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 05 · ITR</div>
+      <h2>ITR — Inland Transportation</h2>
+      <p class="learn-desc">Proceso logístico que mueve la carga desde el puerto hasta el Centro de Distribución. Gestión crítica de tiempos para evitar moras.</p>
+      <div class="itr-flow" id="itr-flow"></div>
+      <div class="detail-box" id="itr-detail">👆 Selecciona una etapa para ver los detalles operativos</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: DOCUMENTOS ========== -->
+<div class="module" id="mod-documentos">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 6</div>
+      <div class="learn-nav-item" onclick="showModule('cadena')"><span class="lni-icon">🌎</span> Cadena Logística</div>
+      <div class="learn-nav-item" onclick="showModule('incoterms')"><span class="lni-icon">📜</span> Incoterms</div>
+      <div class="learn-nav-item" onclick="showModule('transporte')"><span class="lni-icon">🚢</span> Transporte Int.</div>
+      <div class="learn-nav-item" onclick="showModule('itr')"><span class="lni-icon">🚚</span> ITR</div>
+      <div class="learn-nav-item active"><span class="lni-icon">📄</span> Documentación<span class="lni-badge">Activo</span></div>
+      <div class="learn-nav-item" onclick="showModule('oea')"><span class="lni-icon">🛡</span> OEA</div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 06 · Documentación</div>
+      <h2>Documentos Internacionales</h2>
+      <p class="learn-desc">Conoce los documentos esenciales que acompañan toda importación. Cada uno tiene un propósito específico en el proceso aduanero.</p>
+      <div class="doc-grid" id="doc-grid"></div>
+      <div class="doc-detail" id="doc-detail">👆 Selecciona un documento para aprender más</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: OEA ========== -->
+<div class="module" id="mod-oea">
+  <div class="learn-layout">
+    <nav class="learn-nav">
+      <div style="font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 8px;margin-bottom:4px;">Módulo 7</div>
+      <div class="learn-nav-item" onclick="showModule('cadena')"><span class="lni-icon">🌎</span> Cadena Logística</div>
+      <div class="learn-nav-item" onclick="showModule('incoterms')"><span class="lni-icon">📜</span> Incoterms</div>
+      <div class="learn-nav-item" onclick="showModule('transporte')"><span class="lni-icon">🚢</span> Transporte Int.</div>
+      <div class="learn-nav-item" onclick="showModule('itr')"><span class="lni-icon">🚚</span> ITR</div>
+      <div class="learn-nav-item" onclick="showModule('documentos')"><span class="lni-icon">📄</span> Documentación</div>
+      <div class="learn-nav-item active"><span class="lni-icon">🛡</span> OEA<span class="lni-badge">Activo</span></div>
+    </nav>
+    <div class="learn-content">
+      <div class="learn-eyebrow">Módulo 07 · OEA</div>
+      <h2>Operador Económico Autorizado</h2>
+      <p class="learn-desc">Certificación internacional que otorga beneficios aduaneros a empresas que demuestran altos estándares de seguridad en la cadena logística.</p>
+      <div class="oea-vs">
+        <div class="oea-box bad"><h4>🏢 Empresa Tradicional</h4><ul><li>Más inspecciones aduaneras</li><li>Mayor riesgo operativo</li><li>Mayores tiempos de espera</li><li>Menor confianza internacional</li></ul></div>
+        <div class="oea-sep">VS</div>
+        <div class="oea-box good"><h4>🛡 Empresa OEA</h4><ul><li>Menos inspecciones</li><li>Cadena logística segura</li><li>Mayor agilidad operativa</li><li>Reconocimiento internacional</li></ul></div>
+      </div>
+      <div class="section-label mb8">Beneficios del OEA</div>
+      <div class="ben-grid">
+        <div class="ben-card" onclick="showOEA('seg')"><div class="bi">🛡</div><h4>Seguridad</h4></div>
+        <div class="ben-card" onclick="showOEA('agi')"><div class="bi">⚡</div><h4>Agilidad</h4></div>
+        <div class="ben-card" onclick="showOEA('cos')"><div class="bi">💰</div><h4>Costos</h4></div>
+        <div class="ben-card" onclick="showOEA('comp')"><div class="bi">📈</div><h4>Competitividad</h4></div>
+      </div>
+      <div class="detail-box" id="oea-detail" style="margin-top:10px;">👆 Selecciona un beneficio para aprender más</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MÓDULO: CONTROL TOWER ========== -->
+<div class="module active fullscreen" id="mod-controltower">
+  <div style="padding:20px;">
+
+    <!-- KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-card cyan">
+        <div class="kpi-label"><i class="fa-regular fa-calendar"></i> ETA ESTIMADA</div>
+        <div class="kpi-value">15 JUN 2025</div>
+        <div class="kpi-sub">Domingo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><i class="fa-regular fa-calendar-check"></i> ETD ORIGEN</div>
+        <div class="kpi-value">28 MAY 2025</div>
+        <div class="kpi-sub">Miércoles</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label"><i class="fa-regular fa-clock"></i> LEAD TIME TOTAL</div>
+        <div class="kpi-value">26</div>
+        <div class="kpi-sub">días</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label"><i class="fa-solid fa-truck-fast"></i> ESTADO OPERACIÓN</div>
+        <div class="kpi-value" style="font-size:13px;"><span class="status-pill transit">● EN TRÁNSITO</span></div>
+        <div class="kpi-sub">Actualizado: hace 15 min</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label"><i class="fa-solid fa-handshake"></i> INCOTERM</div>
+        <div class="kpi-value">FOB</div>
+        <div class="kpi-sub">SHANGHAI</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><i class="fa-solid fa-box"></i> CONTENEDOR</div>
+        <div class="kpi-value" style="font-size:13px;">MSCU4589214</div>
+        <div class="kpi-sub">40' HC</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label"><i class="fa-solid fa-ship"></i> NAVIERA</div>
+        <div class="kpi-value">MSC</div>
+        <div class="kpi-sub">Mediterranean Shg Co.</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label"><i class="fa-solid fa-shield-halved"></i> OEA</div>
+        <div class="kpi-value" style="font-size:12px;">CERTIFICADO</div>
+        <div class="kpi-sub">Operador Económico</div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="ct-grid">
+      <div class="ct-left">
+
+        <!-- Map -->
+        <div class="map-panel">
+          <div class="map-header">
+            <h3>🗺 Mapa Logístico de la Operación</h3>
+            <div class="map-actions">
+              <button class="map-btn active" onclick="centerMap()"><i class="fa-solid fa-crosshairs"></i> Centrar</button>
+              <button class="map-btn" onclick="showFullRoute()"><i class="fa-solid fa-route"></i> Ver ruta completa</button>
+            </div>
+          </div>
+          <div id="map"></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline-panel">
+          <h3>📍 Línea de Tiempo de la Operación</h3>
+          <div class="tl-track">
+            <div class="tl-item done">
+              <div class="tl-icon-wrap">🏭</div>
+              <div class="tl-name">Proveedor</div>
+              <div class="tl-status">Completado</div>
+            </div>
+            <div class="tl-item done">
+              <div class="tl-icon-wrap">⚓</div>
+              <div class="tl-name">Puerto Shanghai</div>
+              <div class="tl-status">Completado</div>
+            </div>
+            <div class="tl-item active">
+              <div class="tl-icon-wrap">🚢</div>
+              <div class="tl-name">En Tránsito</div>
+              <div class="tl-status">En progreso</div>
+            </div>
+            <div class="tl-item pending">
+              <div class="tl-icon-wrap">⚓</div>
+              <div class="tl-name">Puerto Buenaventura</div>
+              <div class="tl-status">Pendiente</div>
+            </div>
+            <div class="tl-item pending">
+              <div class="tl-icon-wrap">🚚</div>
+              <div class="tl-name">ITR</div>
+              <div class="tl-status">Pendiente</div>
+            </div>
+            <div class="tl-item pending">
+              <div class="tl-icon-wrap">🏭</div>
+              <div class="tl-name">CD Homecenter</div>
+              <div class="tl-status">Pendiente</div>
+            </div>
+            <div class="tl-item pending">
+              <div class="tl-icon-wrap">🏪</div>
+              <div class="tl-name">Tienda</div>
+              <div class="tl-status">Pendiente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="ct-right">
+
+        <!-- Info Panel -->
+        <div class="info-panel">
+          <div class="info-panel-header">
+            <h3>Información del Punto Seleccionado</h3>
+            <span class="info-tag" id="point-type-tag">En tránsito</span>
+          </div>
+          <div class="info-panel-body">
+            <div class="point-header">
+              <div class="point-icon" id="point-icon">🚢</div>
+              <div>
+                <div class="point-name" id="point-name">Buque MSC</div>
+                <div class="point-sub" id="point-sub">En tránsito marítimo</div>
+              </div>
+            </div>
+            <div class="info-grid">
+              <div class="info-row"><label>Ruta</label><span id="p-ruta" class="highlight">Shanghai (CN) → Buenaventura (CO)</span></div>
+              <div class="info-row"><label>ETA Destino</label><span id="p-eta">15 JUN 2025</span></div>
+              <div class="info-row"><label>Viaje / Número</label><span id="p-viaje" class="highlight">MSCU4589214</span></div>
+              <div class="info-row"><label>Estado</label><span id="p-estado" class="cyan">En tránsito</span></div>
+              <div class="info-row"><label>Método de Punto</label><span id="p-metodo">Marítimo</span></div>
+              <div class="info-row"><label>Fecha Salida</label><span id="p-salida">28 MAY 2025</span></div>
+            </div>
+            <div class="info-row mb8"><label>Naviera</label><span>MSC - Mediterranean Shipping Company</span></div>
+            <div class="info-row mb12"><label>Responsable</label><span>Equipo Logística Internacional</span></div>
+            <div class="prog-wrap">
+              <div class="prog-label"><span>Progreso del Viaje</span><span style="color:var(--cyan);font-weight:700;" id="prog-pct">65%</span></div>
+              <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:65%;"></div></div>
+            </div>
+            <div class="section-label mb8">Documentos Requeridos</div>
+            <div class="doc-list">
+              <div class="doc-item"><div class="doc-item-left"><div class="doc-check done"><i class="fa-solid fa-check"></i></div>Bill of Lading</div><span class="doc-status done">Completado</span></div>
+              <div class="doc-item"><div class="doc-item-left"><div class="doc-check done"><i class="fa-solid fa-check"></i></div>Commercial Invoice</div><span class="doc-status done">Completado</span></div>
+              <div class="doc-item"><div class="doc-item-left"><div class="doc-check done"><i class="fa-solid fa-check"></i></div>Packing List</div><span class="doc-status done">Completado</span></div>
+              <div class="doc-item"><div class="doc-item-left"><div class="doc-check done"><i class="fa-solid fa-check"></i></div>Certificado de Origen</div><span class="doc-status done">Completado</span></div>
+              <div class="doc-item"><div class="doc-item-left"><div class="doc-check warn"><i class="fa-solid fa-exclamation"></i></div>Seguro de Transporte</div><span class="doc-status warn">Vigente</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Events -->
+        <div class="events-panel">
+          <div class="events-header">
+            <h3>📅 Eventos / Hitos</h3>
+            <button class="see-all">Ver todos</button>
+          </div>
+          <div class="events-list">
+            <div class="event-item">
+              <div class="event-dot done"></div>
+              <div class="event-content">
+                <div class="event-time">28 MAY 2025 · 08:30</div>
+                <div class="event-text">Embarque en Shanghai</div>
+                <div class="event-sub">Puerto de origen confirmado</div>
+              </div>
+              <span class="event-badge done">Completado</span>
+            </div>
+            <div class="event-item">
+              <div class="event-dot done"></div>
+              <div class="event-content">
+                <div class="event-time">30 MAY 2025 · 14:20</div>
+                <div class="event-text">Zarpe del puerto de Shanghai</div>
+                <div class="event-sub">Rumbo a Buenaventura</div>
+              </div>
+              <span class="event-badge done">Completado</span>
+            </div>
+            <div class="event-item">
+              <div class="event-dot active"></div>
+              <div class="event-content">
+                <div class="event-time">05 JUN 2025 · 09:15</div>
+                <div class="event-text">En tránsito - Océano Pacífico</div>
+                <div class="event-sub">Sin novedades</div>
+              </div>
+              <span class="event-badge progress">En progreso</span>
+            </div>
+            <div class="event-item">
+              <div class="event-dot pending"></div>
+              <div class="event-content">
+                <div class="event-time">15 JUN 2025 · 07:00</div>
+                <div class="event-text">Arribo estimado a Buenaventura</div>
+                <div class="event-sub">Sujeto a confirmación</div>
+              </div>
+              <span class="event-badge pending">Pendiente</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alerts-panel">
+          <div class="alerts-header">
+            <h3>🔔 Alertas y Notificaciones</h3>
+            <button class="see-all">Ver todas</button>
+          </div>
+          <div class="alerts-list">
+            <div class="alert-item">
+              <div class="alert-icon green"><i class="fa-solid fa-check"></i></div>
+              <div><div class="alert-text">ETA confirmada</div><div class="alert-sub">Arribo a Buenaventura el 15 de junio de 2025.</div></div>
+              <div class="alert-time">Hace 15 min</div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-icon blue"><i class="fa-solid fa-info"></i></div>
+              <div><div class="alert-text">Contenedor en tránsito</div><div class="alert-sub">MSCU4589214 sin novedades reportadas.</div></div>
+              <div class="alert-time">Hace 1h</div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-icon green"><i class="fa-solid fa-file-check"></i></div>
+              <div><div class="alert-text">Documentación validada</div><div class="alert-sub">Todos los documentos requeridos completos.</div></div>
+              <div class="alert-time">Hace 3h</div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-icon yellow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <div><div class="alert-text">Liberación aduanera</div><div class="alert-sub">Pendiente presentación de declaración de importación.</div></div>
+              <div class="alert-time">Hace 5h</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /ct-right -->
+    </div><!-- /ct-grid -->
+  </div>
+</div>
+
+<!-- ========== MÓDULO: QUIZ ========== -->
+<div class="module" id="mod-quiz">
+  <div class="quiz-wrap">
+    <div style="margin-bottom:20px;">
+      <div class="learn-eyebrow">Módulo Final · Evaluación</div>
+      <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;margin-bottom:6px;">Quiz Final</h2>
+      <p style="font-size:13px;color:var(--text2);">Evalúa tu conocimiento. Responde las preguntas para completar el curso.</p>
+    </div>
+    <div id="quiz-container"></div>
+    <div class="quiz-score" id="quiz-score">
+      <div style="font-size:48px;margin-bottom:8px;">🎯</div>
+      <h2 id="score-text">0/5</h2>
+      <p style="color:var(--text2);margin-top:8px;font-size:14px;" id="score-msg">¡Bien hecho!</p>
+      <button class="wb-btn" style="margin-top:16px;" onclick="resetQuiz()">Intentar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ===== MODULE NAVIGATION =====
+let currentModule = 'controltower';
+let map = null;
+let markers = [];
+let routeLine = null;
+
+const moduleMap = {
+  inicio:'mod-inicio', cadena:'mod-cadena', incoterms:'mod-incoterms',
+  transporte:'mod-transporte', itr:'mod-itr', documentos:'mod-documentos',
+  oea:'mod-oea', controltower:'mod-controltower', quiz:'mod-quiz'
+};
+
+function showModule(id) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  const mod = document.getElementById(moduleMap[id]);
+  if (mod) mod.classList.add('active');
+  currentModule = id;
+  // update nav
+  document.querySelectorAll('.nav-step').forEach(s => s.classList.remove('active'));
+  const steps = document.querySelectorAll('.nav-step');
+  const order = ['inicio','cadena','incoterms','transporte','itr','documentos','oea','controltower','quiz'];
+  const idx = order.indexOf(id);
+  if (steps[idx]) steps[idx].classList.add('active');
+  // init map if CT
+  if (id === 'controltower') setTimeout(initMap, 100);
+}
+
+// ===== MAP =====
+const POINTS = {
+  shanghai: { lat: 31.2304, lng: 121.4737, name: 'Shanghai', sub: 'Puerto de origen · China', icon: '⚓', type: 'Puerto Origen' },
+  ocean1:   { lat: 25.0, lng: 150.0, name: 'Océano Pacífico', sub: 'En ruta marítima', icon: '🚢', type: 'En tránsito' },
+  ocean2:   { lat: 5.0, lng: -85.0, name: 'Océano Pacífico', sub: 'Aprox. Canal de Panamá', icon: '🚢', type: 'En tránsito' },
+  bventura: { lat: 3.8833, lng: -77.0833, name: 'Buenaventura', sub: 'Puerto destino · Colombia', icon: '⚓', type: 'Puerto Destino' },
+  bogota:   { lat: 4.7110, lng: -74.0721, name: 'Bogotá', sub: 'CD Homecenter', icon: '🏭', type: 'Centro Distribución' }
+};
+
+const MARITIME = [[31.2304,121.4737],[25,150],[5,-85],[3.8833,-77.0833]];
+const LAND = [[3.8833,-77.0833],[4.7110,-74.0721]];
+
+function createMarkerIcon(emoji, active) {
+  return L.divIcon({
+    html:`<div style="
+      background:${active?'#00b4d8':'#1e2436'};
+      border:2px solid ${active?'#00b4d8':'#374151'};
+      border-radius:50%;width:36px;height:36px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;box-shadow:${active?'0 0 14px rgba(0,180,216,.5)':'0 2px 8px rgba(0,0,0,.5)'};
+      transition:.3s;
+    ">${emoji}</div>`,
+    className:'',iconAnchor:[18,18]
+  });
+}
+
+function initMap() {
+  if (map) { map.invalidateSize(); return; }
+  map = L.map('map', {
+    center:[15, 20], zoom:2,
+    zoomControl:false, attributionControl:false
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    attribution:'',maxZoom:19
+  }).addTo(map);
+
+  L.control.zoom({position:'bottomleft'}).addTo(map);
+
+  // Maritime route
+  routeLine = L.polyline(MARITIME, {
+    color:'#00b4d8', weight:2, dashArray:'8,6', opacity:.8
+  }).addTo(map);
+
+  // Land route
+  L.polyline(LAND, {color:'#10b981', weight:2, dashArray:'6,5', opacity:.7}).addTo(map);
+
+  // Markers
+  Object.entries(POINTS).forEach(([key, pt]) => {
+    const isActive = (key === 'ocean1');
+    const m = L.marker([pt.lat, pt.lng], {icon: createMarkerIcon(pt.icon, isActive)})
+      .addTo(map)
+      .on('click', () => updateInfoPanel(pt));
+    if (pt.name && key !== 'ocean2') {
+      L.tooltip({permanent:true, direction:'top', className:'lf-tooltip', offset:[0,-20]})
+        .setContent(`<span style="font-size:11px;font-weight:700;color:${isActive?'#00b4d8':'#e2e8f0'};">${pt.name}</span><br><span style="font-size:9px;color:#64748b;">${key==='bogota'?'CD Homecenter':key==='bventura'?'Colombia':'China'}</span>`)
+        .addTo(m);
+    }
+    markers.push({key, m, pt});
+  });
+
+  // Active vessel dot
+  const vesselPos = [12, 5];
+  const vessel = L.marker(vesselPos, {icon: createMarkerIcon('🚢', true)}).addTo(map);
+  L.tooltip({permanent:true, direction:'top', className:'lf-tooltip', offset:[0,-20]})
+    .setContent('<span style="font-size:11px;font-weight:700;color:#00b4d8;">Buque MSC</span><br><span style="font-size:9px;color:#64748b;">En tránsito</span>')
+    .addTo(vessel);
+
+  // Animate vessel
+  let t = 0;
+  const pts = [[31.2,121.4],[25,150],[12,5],[5,-85],[3.9,-77.1]];
+  setInterval(() => {
+    t = (t + 0.003) % 1;
+    const total = pts.length - 1;
+    const seg = Math.floor(t * total);
+    const frac = (t * total) - seg;
+    if (seg < total) {
+      const a = pts[seg], b = pts[seg+1];
+      vessel.setLatLng([a[0]+(b[0]-a[0])*frac, a[1]+(b[1]-a[1])*frac]);
+    }
+  }, 120);
+
+  setTimeout(()=>map.invalidateSize(), 300);
+}
+
+function updateInfoPanel(pt) {
+  document.getElementById('point-icon').textContent = pt.icon;
+  document.getElementById('point-name').textContent = pt.name;
+  document.getElementById('point-sub').textContent = pt.sub;
+  document.getElementById('point-type-tag').textContent = pt.type;
+  document.getElementById('p-ruta').textContent = pt.name + ' — operación activa';
+  document.getElementById('p-estado').textContent = pt.type;
+}
+
+function centerMap() { if(map) map.setView([15,20],2); }
+function showFullRoute() { if(map && routeLine) map.fitBounds(routeLine.getBounds().pad(.3)); }
+
+// ===== INCOTERMS =====
+const INCO_DATA = {
+  EXW:{name:'Ex Works',mode:'✈️ 🚚 🚢 Multimodal',pts:[1],resp:'Vendedor cubre solo la fábrica de origen',desc:'El vendedor entrega la mercancía en su fábrica. El <strong>comprador asume prácticamente todos los costos y riesgos</strong> desde ese punto.'},
+  FCA:{name:'Free Carrier',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2],resp:'Vendedor entrega al transportista designado por el comprador',desc:'El vendedor entrega al transportista en un punto convenido. Muy usado en <strong>transporte multimodal</strong>.'},
+  CPT:{name:'Carriage Paid To',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2,3],resp:'Vendedor paga flete hasta destino acordado',desc:'Vendedor paga transporte hasta destino, pero <strong>el riesgo se transfiere al entregar al 1er transportista</strong>.'},
+  CIP:{name:'Carriage Insurance Paid',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2,3,4],resp:'Vendedor paga flete + seguro amplio',desc:'Como CPT pero con <strong>seguro obligatorio amplio</strong> (cobertura del 110% del valor).'},
+  DAP:{name:'Delivered At Place',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2,3,4,5],resp:'Vendedor entrega en el lugar de destino',desc:'Vendedor asume todos los costos hasta el lugar de destino, <strong>sin importar</strong> los derechos de importación.'},
+  DPU:{name:'Delivered at Place Unloaded',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2,3,4,5],resp:'Vendedor incluye descarga en destino',desc:'Como DAP pero <strong>incluyendo la descarga</strong> en el lugar de entrega acordado.'},
+  DDP:{name:'Delivered Duty Paid',mode:'✈️ 🚚 🚢 Multimodal',pts:[1,2,3,4,5,6],resp:'Vendedor cubre TODO incluyendo aranceles',desc:'El vendedor asume <strong>prácticamente toda la operación logística</strong>, incluyendo aranceles e impuestos.'},
+  FAS:{name:'Free Alongside Ship',mode:'🚢 Marítimo',pts:[1,2],resp:'Vendedor hasta costado del buque en origen',desc:'Vendedor entrega junto al buque en el <strong>muelle del puerto de origen</strong>. Solo marítimo.'},
+  FOB:{name:'Free On Board',mode:'🚢 Exclusivo marítimo',pts:[1,2,3],resp:'Vendedor hasta que carga queda a bordo del buque',desc:'Muy utilizado. Vendedor entrega la mercancía <strong>a bordo del buque</strong>. El riesgo se transfiere en ese punto.'},
+  CFR:{name:'Cost and Freight',mode:'🚢 Exclusivo marítimo',pts:[1,2,3,4],resp:'Vendedor paga flete hasta puerto destino',desc:'Vendedor paga el <strong>flete hasta puerto de destino</strong>, pero el riesgo pasa al comprador al embarcar.'},
+  CIF:{name:'Cost Insurance Freight',mode:'🚢 Exclusivo marítimo',pts:[1,2,3,4],resp:'Vendedor paga flete + seguro mínimo hasta puerto destino',desc:'Como CFR pero incluye <strong>seguro mínimo obligatorio</strong>. El riesgo pasa al comprador al embarcar.'}
+};
+
+function buildIncoGrid() {
+  const grid = document.getElementById('inco-grid');
+  if (!grid) return;
+  grid.innerHTML = Object.entries(INCO_DATA).map(([k,v])=>`
+    <div class="inco-card" onclick="showInco('${k}')" id="ic-${k}">
+      <div class="inco-abbr">${k}</div>
+      <div class="inco-name">${v.name}</div>
+    </div>`).join('');
+}
+
+function showInco(k) {
+  document.querySelectorAll('.inco-card').forEach(c=>c.classList.remove('sel'));
+  const el = document.getElementById('ic-'+k);
+  if(el) el.classList.add('sel');
+  const d = INCO_DATA[k];
+  document.getElementById('inco-detail').innerHTML = `<h3 style="color:var(--cyan);font-size:15px;margin-bottom:6px;">${k} — ${d.name}</h3><p style="font-size:12px;color:var(--text2);">${d.desc}</p><p style="margin-top:8px;font-size:11px;color:var(--text3);">${d.mode}</p>`;
+  for(let i=1;i<=6;i++) document.getElementById('rp'+i).classList.remove('on');
+  d.pts.forEach(i=>{ const el=document.getElementById('rp'+i); if(el) el.classList.add('on'); });
+  document.getElementById('inco-resp').textContent = d.resp;
+}
+
+// ===== CADENA =====
+const CADENA_DATA = {
+  proveedor:{n:'🏭 Proveedor',t:'Fabricante o exportador en el país de origen. En el caso de Homecenter, típicamente proveedores en China, India o Brasil.'},
+  forwarder:{n:'📦 Freight Forwarder',t:'Agente de carga que coordina el transporte internacional. Gestiona navieras, aerolíneas y documentación. Rol: Proveedor, Fabricante, Freight Forwarder.'},
+  naviera:{n:'🚢 Naviera',t:'Empresa de transporte marítimo. Ejemplos: MSC, Maersk, CMA-CGM. Emite el Bill of Lading y garantiza el traslado del contenedor.'},
+  puerto:{n:'⚓ Puerto',t:'Terminal portuaria donde se carga/descarga el contenedor. Ejemplo: Puerto de Shanghai (origen) y Buenaventura (destino en Colombia).'},
+  aduana:{n:'🛃 Aduana (DIAN)',t:'Entidad que controla el ingreso de mercancías. Verifica documentos, liquida tributos y libera la carga. En Colombia: DIAN.'},
+  itr:{n:'🚚 ITR',t:'Inland Transportation. Proceso logístico que mueve la carga desde el puerto al CD. Incluye gestión de vacíos y evitar moras.'},
+  cd:{n:'🏢 Centro de Distribución',t:'Almacén central donde se recibe y gestiona el inventario. Desde aquí se distribuye a todas las tiendas Homecenter.'},
+  tienda:{n:'🏪 Tienda',t:'Punto de venta final. El cliente adquiere el producto. Todo el proceso logístico culmina en la disponibilidad en góndola.'}
+};
+
+function showCadenaDetail(k){
+  const d = CADENA_DATA[k];
+  document.getElementById('cadena-detail').innerHTML = `<h3>${d.n}</h3><p>${d.t}</p>`;
+  document.querySelectorAll('.cadena-step').forEach(s=>s.style.borderColor='');
+}
+
+// ===== CONTENEDORES =====
+const CONT_DATA = {
+  '20':{icon:'📦',name:'20 FT',sub:'Estándar',desc:'Capacidad: 33 m³ · 22 ton. <strong>Ideal para carga pesada.</strong> Uso típico: cerámica, acero, herramientas, materias primas.'},
+  '40':{icon:'🚛',name:'40 FT',sub:'Estándar',desc:'Capacidad: 67 m³ · 28 ton. <strong>Mayor volumen.</strong> Uso típico: muebles, electrodomésticos, retail.'},
+  'hc':{icon:'📦',name:'40 HC',sub:'High Cube',desc:'Capacidad: 76 m³. <strong>30 cm más alto</strong> que el 40 FT estándar. Ideal para cargas voluminosas y livianas.'},
+  'rf':{icon:'❄️',name:'REEFER',sub:'Refrigerado',desc:'<strong>Temperatura controlada</strong> durante el viaje. Usado para alimentos, flores, productos farmacéuticos.'}
+};
+
+function buildContGrid(){
+  const g = document.getElementById('cont-grid'); if(!g) return;
+  g.innerHTML = Object.entries(CONT_DATA).map(([k,v])=>`
+    <div class="cont-card" onclick="showCont('${k}')" id="cc-${k}">
+      <div class="cont-icon">${v.icon}</div>
+      <div class="cont-name">${v.name}</div>
+      <div class="cont-sub">${v.sub}</div>
+    </div>`).join('');
+}
+
+function showCont(k){
+  document.querySelectorAll('.cont-card').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('cc-'+k); if(el) el.classList.add('sel');
+  document.getElementById('cont-detail').innerHTML=`<h3>${CONT_DATA[k].icon} ${CONT_DATA[k].name}</h3><p>${CONT_DATA[k].desc}</p>`;
+}
+
+// ===== ITR =====
+const ITR_DATA = [
+  {k:'puerto',i:'⚓',n:'Puerto',d:'Terminal portuaria. El contenedor es descargado del buque. <strong>Comienza el conteo de Free Time.</strong> Crítico para evitar Demurrage.'},
+  {k:'aduana',i:'🛃',n:'Aduana',d:'La DIAN valida documentos, liquida tributos y <strong>libera la mercancía</strong> para retiro. Requiere declaración de importación previa.'},
+  {k:'deposito',i:'🏢',n:'Depósito',d:'Lugar autorizado donde se almacena o <strong>desconsolida la carga</strong>. Genera Storage si se excede el tiempo libre.'},
+  {k:'retiro',i:'🚚',n:'Retiro',d:'Se programa <strong>transporte terrestre</strong> para movilizar la mercancía al CD. Coordinación con empresa de transporte.'},
+  {k:'vacio',i:'📦',n:'Vacío',d:'El contenedor debe devolverse dentro del <strong>Free Time</strong> de la naviera. ⚠️ Si no se devuelve a tiempo: cargos de Detention.'},
+  {k:'cd',i:'🏭',n:'CD',d:'<strong>Centro de Distribución Homecenter.</strong> La mercancía queda disponible para abastecimiento de tiendas. Fin del proceso ITR.'}
+];
+
+function buildITRFlow(){
+  const f=document.getElementById('itr-flow'); if(!f) return;
+  f.innerHTML = ITR_DATA.map(s=>`
+    <div class="itr-step" onclick="showITR('${s.k}')" id="is-${s.k}">
+      <div class="si">${s.i}</div>
+      <span>${s.n}</span>
+    </div>`).join('<span style="color:var(--text3);padding:0 2px;">→</span>');
+}
+
+function showITR(k){
+  document.querySelectorAll('.itr-step').forEach(s=>s.classList.remove('sel'));
+  const el=document.getElementById('is-'+k); if(el) el.classList.add('sel');
+  const d = ITR_DATA.find(x=>x.k===k);
+  document.getElementById('itr-detail').innerHTML=`<h3>${d.i} ${d.n}</h3><p>${d.d}</p>`;
+}
+
+// ===== DOCUMENTOS =====
+const DOC_DATA = {
+  invoice:{i:'📄',n:'Commercial Invoice',d:'Factura comercial emitida por el proveedor. Contiene <strong>precios, cantidades, Incoterm</strong> y datos de la negociación.'},
+  packing:{i:'📋',n:'Packing List',d:'Lista detallada del contenido de la carga. Indica <strong>cajas, pesos, dimensiones</strong> y referencias de cada ítem.'},
+  bl:{i:'🚢',n:'Bill of Lading',d:'Documento emitido por la naviera. <strong>Título de propiedad</strong> de la mercancía. Permite reclamarla en destino.'},
+  awb:{i:'✈️',n:'Air Waybill',d:'Equivalente al BL para <strong>transporte aéreo</strong>. No negociable. Acompaña físicamente la carga.'},
+  origin:{i:'📜',n:'Cert. de Origen',d:'Acredita el país donde fue fabricada la mercancía. Puede otorgar <strong>beneficios arancelarios</strong> en destino.'}
+};
+
+function buildDocGrid(){
+  const g=document.getElementById('doc-grid'); if(!g) return;
+  g.innerHTML = Object.entries(DOC_DATA).map(([k,v])=>`
+    <div class="doc-big" onclick="showDoc('${k}')">
+      <div class="di">${v.i}</div>
+      <h4>${v.n}</h4>
+    </div>`).join('');
+}
+
+function showDoc(k){
+  const d=DOC_DATA[k];
+  document.getElementById('doc-detail').innerHTML=`<h3>${d.i} ${d.n}</h3><p>${d.d}</p>`;
+}
+
+// ===== OEA =====
+const OEA_D = {
+  seg:{h:'🛡 Seguridad Logística',d:'El OEA garantiza controles estrictos sobre <strong>accesos, procesos, personal y mercancías</strong> en toda la cadena.'},
+  agi:{h:'⚡ Agilidad Operativa',d:'Las empresas OEA se benefician de <strong>menos controles aduaneros</strong> y procesos más rápidos en puertos y fronteras.'},
+  cos:{h:'💰 Reducción de Costos',d:'Menos inspecciones y menores tiempos de espera generan <strong>ahorros operativos significativos</strong>.'},
+  comp:{h:'📈 Competitividad',d:'Muchas multinacionales <strong>prefieren trabajar con empresas OEA</strong> certificadas por su confiabilidad.'}
+};
+
+function showOEA(k){
+  const d=OEA_D[k];
+  document.getElementById('oea-detail').innerHTML=`<h3>${d.h}</h3><p>${d.d}</p>`;
+}
+
+// ===== QUIZ =====
+const QUIZ_Q = [
+  {q:'¿Qué Incoterm es exclusivo para transporte marítimo y transfiere riesgo al comprador cuando la carga está a bordo del buque?',opts:['EXW','FOB','DDP','CPT'],ans:1},
+  {q:'¿Qué documento emitido por la naviera permite reclamar la mercancía en el puerto de destino?',opts:['Commercial Invoice','Packing List','Bill of Lading','Air Waybill'],ans:2},
+  {q:'¿Qué es el Demurrage?',opts:['Costo por devolver el contenedor tarde','Costo por permanencia del contenedor en el puerto más del tiempo permitido','Costo de almacenamiento en el CD','Seguro de transporte marítimo'],ans:1},
+  {q:'En el caso China → Colombia de Homecenter, ¿cuál es el puerto de destino?',opts:['Cartagena','Santa Marta','Barranquilla','Buenaventura'],ans:3},
+  {q:'¿Qué certificación permite a Homecenter tener menos inspecciones aduaneras y mayor agilidad operativa?',opts:['ISO 9001','BASC','OEA','DIAN Platinum'],ans:2}
+];
+
+let quizAnswers = {};
+let quizDone = false;
+
+function buildQuiz(){
+  const c=document.getElementById('quiz-container'); if(!c) return;
+  c.innerHTML = QUIZ_Q.map((q,i)=>`
+    <div class="quiz-q" id="qq-${i}">
+      <h3>${i+1}. ${q.q}</h3>
+      <div class="quiz-opts">
+        ${q.opts.map((o,j)=>`
+          <div class="quiz-opt" id="qo-${i}-${j}" onclick="answerQ(${i},${j})">
+            <div class="qo-icon">${String.fromCharCode(65+j)}</div>${o}
+          </div>`).join('')}
+      </div>
+    </div>`).join('')+`
+    <button class="wb-btn" style="width:100%;margin-top:4px;" onclick="submitQuiz()">Ver resultados</button>`;
+}
+
+function answerQ(q,a){
+  if(quizDone) return;
+  quizAnswers[q]=a;
+  document.querySelectorAll(`[id^="qo-${q}-"]`).forEach(el=>el.style.background='');
+  const sel=document.getElementById(`qo-${q}-${a}`);
+  if(sel) sel.style.background='rgba(0,180,216,.12)';
+}
+
+function submitQuiz(){
+  quizDone=true;
+  let score=0;
+  QUIZ_Q.forEach((q,i)=>{
+    const ans=quizAnswers[i];
+    q.opts.forEach((_,j)=>{
+      const el=document.getElementById(`qo-${i}-${j}`);
+      if(!el) return;
+      if(j===q.ans){ el.classList.add('correct'); }
+      else if(j===ans && ans!==q.ans){ el.classList.add('wrong'); }
+    });
+    if(ans===q.ans) score++;
+  });
+  const sc=document.getElementById('quiz-score');
+  sc.style.display='block';
+  document.getElementById('score-text').textContent=`${score} / ${QUIZ_Q.length}`;
+  const msg=['Sigue estudiando — revisa los módulos','Buen intento — practica más','¡Vas bien! Repasa los detalles','¡Muy bien! Casi perfecto','🏆 ¡Perfecto! Completaste el curso'];
+  document.getElementById('score-msg').textContent=msg[score]||msg[0];
+}
+
+function resetQuiz(){
+  quizAnswers={};quizDone=false;
+  document.getElementById('quiz-score').style.display='none';
+  buildQuiz();
+}
+
+// ===== LEAFLET TOOLTIP STYLES =====
+const style = document.createElement('style');
+style.textContent = `.lf-tooltip{background:rgba(22,27,39,.95)!important;border:1px solid rgba(255,255,255,.1)!important;color:#e2e8f0!important;border-radius:8px!important;padding:6px 10px!important;font-family:Inter,sans-serif!important;box-shadow:0 4px 16px rgba(0,0,0,.4)!important;}.lf-tooltip::before{display:none!important;}`;
+document.head.appendChild(style);
+
+// ===== INIT =====
+buildIncoGrid();
+buildContGrid();
+buildITRFlow();
+buildDocGrid();
+buildQuiz();
+showModule('controltower');
+</script>
+</body>
+</html>
